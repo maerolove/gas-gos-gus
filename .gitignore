@@ -16,3 +16,4 @@ data/invites/
 data/artifacts/
 data/tasks.json
 core-rs/target/
+artifacts/

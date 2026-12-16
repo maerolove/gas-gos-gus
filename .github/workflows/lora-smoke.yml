@@ -1,0 +1,24 @@
+name: lora-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/lora_smoke.py"
+      - ".github/workflows/lora-smoke.yml"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - run: python experiments/lora_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lora-smoke
+          path: artifacts/lora-smoke/
