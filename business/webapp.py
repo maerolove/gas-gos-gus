@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: webapp
+# PURPOSE: модуль webapp
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: fastapi
+
 from __future__ import annotations
 
 from fastapi import FastAPI, Header, HTTPException

@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: capability
+# PURPOSE: Capability: подписанное поручение с аттенюацией, TTL и nonce.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, uuid, typing, cryptography, 
+
 """Capability: подписанное поручение с аттенюацией, TTL и nonce."""
 from __future__ import annotations
 

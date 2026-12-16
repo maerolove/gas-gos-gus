@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: auth
+# PURPOSE: Авторизация узла/пользователя: IdP + subject + TTL, подписанный токен.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: base64, datetime, json, typing, cryptography, 
+
 """Авторизация узла/пользователя: IdP + subject + TTL, подписанный токен."""
 from __future__ import annotations
 

@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: app
+# PURPOSE: Бизнес-сервис MVP: OCR, выжимка, документы, «дело».
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: base64, json, os, pathlib, fastapi, pydantic, business, gnu
+
 """Бизнес-сервис MVP: OCR, выжимка, документы, «дело».
 
 Всё локально. Платные API не вызываются. Данные не сохраняются.

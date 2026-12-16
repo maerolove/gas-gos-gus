@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: ownership
+# PURPOSE: Реестр владения артефактами (оригинал один): token_id, owner, seq, подпись.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, json, uuid, pathlib, typing, 
+
 """Реестр владения артефактами (оригинал один): token_id, owner, seq, подпись.
 
 Это не блокчейн: журнал владения ведёт узел и подписывает его ключом узла.

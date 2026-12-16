@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: keys
+# PURPOSE: Ed25519-ключи и подписи. Поле alg оставлено для будущего ГОСТ-профиля.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: base64, typing, cryptography, 
+
 """Ed25519-ключи и подписи. Поле alg оставлено для будущего ГОСТ-профиля."""
 from __future__ import annotations
 

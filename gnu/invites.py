@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: invites
+# PURPOSE: Инвайты: одноразовый код, которым подключают новую ноду в сеть.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, json, secrets, pathlib, typing
+
 """Инвайты: одноразовый код, которым подключают новую ноду в сеть."""
 from __future__ import annotations
 

@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: manifest
+# PURPOSE: Манифест узла: самоописание железа и среды, подписанное ключом узла.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, typing, cryptography, 
+
 """Манифест узла: самоописание железа и среды, подписанное ключом узла."""
 from __future__ import annotations
 

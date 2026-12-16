@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: runner
+# PURPOSE: Исполнение контейнер-артефакта с лимитами и хешами результата.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: hashlib, shutil, subprocess, time, pathlib, typing, 
+
 """Исполнение контейнер-артефакта с лимитами и хешами результата."""
 from __future__ import annotations
 

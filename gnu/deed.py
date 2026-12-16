@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: deed
+# PURPOSE: «Дело»: подписанная квитанция выполнения с цепочкой prev.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, uuid, typing, cryptography, 
+
 """«Дело»: подписанная квитанция выполнения с цепочкой prev."""
 from __future__ import annotations
 

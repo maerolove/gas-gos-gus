@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: verify
+# PURPOSE: Офлайн-верификатор артефактов (CLI).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: argparse, json, sys, typing, 
+
 """Офлайн-верификатор артефактов (CLI).
 
 Примеры:

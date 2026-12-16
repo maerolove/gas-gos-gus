@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: modules
+# PURPOSE: Реестр модулей GOS: id, type, base_model, sha256, license, size, status.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: json, pathlib, typing, 
+
 """Реестр модулей GOS: id, type, base_model, sha256, license, size, status."""
 from __future__ import annotations
 

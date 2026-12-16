@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: status
+# PURPOSE: Status list: подписанный список отозванных ключей и capability (офлайн-проверка).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, typing, cryptography, 
+
 """Status list: подписанный список отозванных ключей и capability (офлайн-проверка)."""
 from __future__ import annotations
 

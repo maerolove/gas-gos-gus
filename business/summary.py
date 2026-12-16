@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: summary
+# PURPOSE: Экстрактивная выжимка без моделей: частота слов + позиция предложения.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: re, collections
+
 """Экстрактивная выжимка без моделей: частота слов + позиция предложения."""
 from __future__ import annotations
 

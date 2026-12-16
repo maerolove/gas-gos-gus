@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: artifacts
+# PURPOSE: Контейнер-артефакт: content-addressed хранение манифестов и блобов.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: base64, json, shutil, pathlib, typing, , urllib
+
 """Контейнер-артефакт: content-addressed хранение манифестов и блобов."""
 from __future__ import annotations
 

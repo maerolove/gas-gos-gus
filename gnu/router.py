@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: router
+# PURPOSE: Роутер Tier-0 → Tier-1 (Decis BERT).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: json, os, urllib, typing
+
 """Роутер Tier-0 → Tier-1 (Decis BERT).
 
 Tier-0 быстрый (0.04 мс). Если он не уверен (margin < threshold), запрос уходит

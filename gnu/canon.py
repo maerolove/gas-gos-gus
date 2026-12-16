@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: canon
+# PURPOSE: Канонический JSON и хеши. Один формат на все артефакты протокола.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: hashlib, json, typing
+
 """Канонический JSON и хеши. Один формат на все артефакты протокола."""
 from __future__ import annotations
 

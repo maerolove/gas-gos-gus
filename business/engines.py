@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: engines
+# PURPOSE: Адаптеры локальных движков: PDF-текст, OCR, транскрибация.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: io, shutil, typing, pypdf, PIL, pytesseract, faster_whisper
+
 """Адаптеры локальных движков: PDF-текст, OCR, транскрибация.
 
 Принцип: если движка нет — честный 501, а не тихая подмена.

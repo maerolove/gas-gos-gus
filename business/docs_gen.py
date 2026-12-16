@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: docs_gen
+# PURPOSE: Генерация документов .docx из JSON-описания (протоколы, ОРД, письма).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: io, typing, docx
+
 """Генерация документов .docx из JSON-описания (протоколы, ОРД, письма)."""
 from __future__ import annotations
 

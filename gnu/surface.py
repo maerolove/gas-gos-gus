@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: surface
+# PURPOSE: Поверхности (surfaces): одно состояние — разные отображения.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, html, typing, uuid
+
 """Поверхности (surfaces): одно состояние — разные отображения.
 
 Идея автора: проникновение из любой среды в любую, отображение хоть в консоли,

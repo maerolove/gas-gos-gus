@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: reflex
+# PURPOSE: Адаптер рефлекторного ядра GOS-1 (если веса доступны локально).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: os, sys, threading, pathlib, typing, gos1_core
+
 """Адаптер рефлекторного ядра GOS-1 (если веса доступны локально).
 
 Ядро: OLMo-1B, 35 МБ, решение без генерации текста.

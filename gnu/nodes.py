@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: nodes
+# PURPOSE: Реестр узлов и очередь задач (MVP базового моста).
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: datetime, json, threading, uuid, pathlib, typing
+
 """Реестр узлов и очередь задач (MVP базового моста)."""
 from __future__ import annotations
 

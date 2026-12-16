@@ -1,3 +1,9 @@
+# GRACE-MARKUP: v21.0
+# MODULE: classifier
+# PURPOSE: Tier-0 классификатор: хешированные n-граммы + softmax-регрессия, online SGD.
+# CONTRACT: инварианты модуля проверяются тестами в business/tests и gnu/tests; публичные функции сохраняют контракт docstring
+# DEPENDENCIES: hashlib, json, re, zlib, pathlib, typing, numpy
+
 """Tier-0 классификатор: хешированные n-граммы + softmax-регрессия, online SGD.
 
 Цель: 1–3 мс на запрос, 2–5 МБ на диске, обучение на лету без перезапуска.
