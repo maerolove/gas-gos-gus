@@ -1,0 +1,13 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+var
+artifacts
+data/node_key.txt
+data/nodes.json
+data/artifacts
+data/invites
+core-rs/target

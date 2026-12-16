@@ -1,0 +1,32 @@
+name: docker
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Dockerfile"
+      - "requirements.txt"
+      - ".github/workflows/docker.yml"
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t gas-gos-gus:ci .
+      - name: Run container and smoke test
+        run: |
+          docker run -d --name gas -p 8110:8110 gas-gos-gus:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8110/health >/tmp/health.json; then break; fi
+            sleep 1
+          done
+          cat /tmp/health.json
+          curl -fsS http://127.0.0.1:8110/manifest > /tmp/manifest.json
+          python3 -c "import json; d=json.load(open('/tmp/manifest.json')); print('node', d.get('node_id'))"
+          curl -fsS -X POST http://127.0.0.1:8110/classify -H 'Content-Type: application/json' -d '{"text":"контейнер не стартует после деплоя"}'
+          echo
+          docker logs gas | tail -5
+          docker rm -f gas
