@@ -97,7 +97,8 @@ docs/           термины, архитектура, статус, катал
 - [docs/06-agents-multiplex.md](docs/06-agents-multiplex.md) — мультиплексирование агентов (частотное разделение), эфемерные агенты, холодный старт
 - [docs/07-gos-core.md](docs/07-gos-core.md) — спека GOS-core v0.1: интент → действие → песочница → deed, реестр модулей, приёмочные тесты
 - [docs/08-github-free-training.md](docs/08-github-free-training.md)
-- [docs/09-status-2026-12-16.md](docs/09-status-2026-12-16.md) — что происходит и насколько готово (статус на 16.12.2026) — бесплатные ресурсы GitHub для коротких экспериментов (Actions / Codespaces)
+- [docs/09-status-2026-12-16.md](docs/09-status-2026-12-16.md) — что происходит и насколько готово (статус на 16.12.2026)
+- [docs/10-alt-virtax.md](docs/10-alt-virtax.md) — альтернативная сборка: GAS-узел в микроVM (vm-core, Virtax) — бесплатные ресурсы GitHub для коротких экспериментов (Actions / Codespaces)
 
 ## Лицензии
 
