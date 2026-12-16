@@ -46,6 +46,46 @@ L1  Железо/ОС       Windows/Linux · bare-metal UEFI (USB) · ARM64/RISC
 - **Кандидаты в ИИ-ядро GOS:** llm-os (Apache-2.0), AIOS, infernode, herness и др. — см. [docs/03-projects.md](docs/03-projects.md).
 - **Сеть L5:** опорный образец — dpc-messenger (P2P, 6-tier fallback, knowledge commits, privacy firewall).
 
+## Быстрый старт (прототип)
+
+Требования: Python 3.10+ (проверено на 3.14) и `pip`.
+
+```bash
+git clone https://github.com/maerolove/gas-gos-gus.git
+cd gas-gos-gus
+pip install -r requirements.txt
+
+# 1) самопроверка протокола — 117 тестов
+python -m pytest -q
+
+# 2) демо: манифест, классификация интента, задача, поверхности
+python demo.py
+
+# 3) API-сервер узла (Swagger: http://127.0.0.1:8110/docs)
+python scripts/run.py --port 8110
+```
+
+Что потрогать в API: `GET /health`, `GET /manifest`, `POST /classify`, `POST /auth`, `POST /tasks`, `GET /surface/{text,html,bits,json,state}`, `GET /nodes`, `POST /artifacts`, `GET /bootstrap`, `GET /metrics/nodes`.
+
+Опционально:
+- **Ядро Tier-0 на Rust → WebAssembly:** `cd core-rs && cargo build --release --target wasm32-wasip1`; прогон без сборки — `node core-rs/run_wasi.js "контейнер не стартует после деплоя"` (готовый `core-rs/core.wasm` 102 КБ уже в репозитории).
+- **Telegram-бот:** задать `GAS_BOT_TOKEN` и `GAS_API` в окружении или `.env`, затем `python bot/run_local.py` (команды `/start /auth /whoami /stand`).
+- **Подключить узел:** `python start_node.py --server http://127.0.0.1:8110 --code <invite>`; приглашение выдаёт `POST /invites`.
+
+Структура:
+
+```
+gnu/            протокол: manifest, capability, deed, keys, auth, nodes, artifacts, surface, classifier, router, modules, weights, invites, ownership
+business/       FastAPI-приложение и адаптеры (app.py, engines, webapp, summary, docs_gen)
+cli/            gasctl.py — CLI узла (login, invite, join, classify, task, tasks, state, watch, plan, artifacts, run)
+bot/            Telegram-бот (long polling, без зависимостей)
+core-rs/        ядро Tier-0 на Rust (wasm32-wasip1, 102 КБ) + run_wasi.js
+scripts/run.py  запуск API (uvicorn)
+demo.py         сквозное демо на TestClient
+start_node.py   подключение узла по приглашению
+docs/           термины, архитектура, статус, каталог проектов, безопасность, идеи
+```
+
 ## Документы
 
 - [docs/00-terms.md](docs/00-terms.md) — термины: GAS, GOS, GUS, уровни A0–A4, слои

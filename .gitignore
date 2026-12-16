@@ -9,3 +9,10 @@ __pycache__/
 node_modules/
 .idea/
 .vscode/
+var/
+data/node_key.txt
+data/nodes.json
+data/invites/
+data/artifacts/
+data/tasks.json
+core-rs/target/
