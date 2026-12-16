@@ -81,6 +81,7 @@ Rust-микроядро (21 crate): lifecycle агентов, capability-based s
 | `tannenbaum-media/tannx` | x86-ОС на ассемблере, «выращиваемая» агентами (GPLv3) | L1–L3 |
 | `ringzero` | Rust `no_std` Limine-ОС, запускающая движок llm.asm | L1–L3 |
 | [mikhashev/neon-margolus-lab](https://github.com/mikhashev/neon-margolus-lab) | обратимый клеточный автомат Марголуса (Three.js, TypeScript, MIT): `Uint8Array`, таблица переходов, две фазы, двойной буфер, канонический PCM + `pcmSha256`, версии рендера; демо на GitHub Pages | образец бит-точного воспроизводимого ядра для нейромира |
+| [luke/open-iov-rs](https://github.com/luke/open-iov-rs) | открытый vGPU для NVIDIA RTX (Linux `vfio-mdev`): эмуляция GSP на хосте, гостям — немодифицированные драйверы Linux/Windows; ядро изоляции на Rust (`no_std`, Verus + Kani), MIT; модуль ядра — GPL. Заявлено: RTX 3090 делится на 4 VM по 4 ГБ (до 16), потеря <1% в CUDA/памяти; проверено на RTX 2080, 3090, 5090, DGX Spark GB10. Ограничения: alpha, драйверы закреплены (`570.144` Linux / `572.83` Windows), ядро хоста ≥ 6.13, срезы VRAM фиксированные, вывода изображения из гостей нет, независимых проверок нет | «один ускоритель — много изолированных каналов»: аппаратная основа горизонтального разделения агентов/юнитов |
 
 ## Сводка: триптих
 

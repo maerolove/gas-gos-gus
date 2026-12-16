@@ -80,6 +80,7 @@ POST /tokens, GET /tokens          — реестр владения (цепоч
 | Голое железо / USB / GPU | **asm-core** (bare-metal UEFI ОС, llm.asm) | старт 74–94 мс без ОС |
 | Многоагентная песочница | **ns-core** (namespace-изоляция, InferNode) / Ring-3 W^X | агент видит только разрешённые файлы; 15–30 МБ RAM |
 | Страж на Linux | eBPF LSM-модуль (llm.asm `05-ebpf-jev`, 21 КБ) | 5.65 µs, 0 float; дешёвый «рефлекс» |
+| Разделённый ускоритель | vGPU через `vfio-mdev` (open-iov-rs): 1 GPU → 2–16 изолированных срезов VRAM, немодифицированные драйверы Linux/Windows | один юнит/карта обслуживает несколько узлов/агентов; потеря <1% к passthrough (заявлено автором); alpha, драйверы закреплены |
 
 Общий контракт — `boot contract` (§4): `{kind, digest, author_sig, entry, size, boot_ms}`.
 
