@@ -1,0 +1,40 @@
+name: experiments
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/**"
+      - "gnu/classifier.py"
+      - ".github/workflows/experiments.yml"
+
+jobs:
+  classifier-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - run: python experiments/classifier_bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: classifier-bench
+          path: artifacts/classifier-bench/
+
+  lora-ranks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - run: python experiments/lora_ranks.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lora-ranks
+          path: artifacts/lora-ranks/
