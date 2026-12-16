@@ -1,0 +1,9 @@
+GAS / GOS / GUS
+
+Лицензии:
+- Код в этом репозитории: Apache License 2.0 (файл LICENSE).
+- Тексты и спецификации (файлы README.md, docs/*.md, SECURITY.md, NOTICE): CC BY 4.0
+  (Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/).
+
+Сторонние проекты, упомянутые в docs/03-projects.md, имеют собственные лицензии и права
+своих авторов; в этом репозитории они не копируются, приводятся только ссылки и обзоры.
