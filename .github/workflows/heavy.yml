@@ -1,0 +1,57 @@
+name: heavy
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/heavy.yml"
+
+jobs:
+  llm-asm-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm binutils
+      - name: Clone llm.asm
+        run: git clone --depth 1 https://github.com/alesha-pro/llm.asm.git llm.asm
+      - name: Build inference / OS / trainer
+        run: |
+          cd llm.asm
+          make -j2 inference os train > make.log 2>&1 || { tail -60 make.log; exit 1; }
+          tail -20 make.log
+      - name: Sizes and math tests
+        run: |
+          cd llm.asm
+          mkdir -p ../out
+          { echo "== build files =="; ls -l build/ 2>/dev/null || true;
+            echo "== test_math =="; (./build/test_math 2>&1 || true) | tail -20;
+            echo "== make targets ok =="; } > ../out/llm-asm-build.txt
+          cat ../out/llm-asm-build.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-asm-build
+          path: out/llm-asm-build.txt
+
+  llm-os-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Clone llm-os
+        run: git clone --depth 1 https://github.com/Indianinnovation/llm-os.git llm-os
+      - name: Install deps
+        run: |
+          cd llm-os
+          pip install -q -r requirements.txt pytest
+      - name: Run tests
+        run: |
+          cd llm-os
+          python -m pytest -q > ../out.txt 2>&1 || true
+          tail -5 ../out.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-os-tests
+          path: out.txt
