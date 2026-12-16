@@ -54,6 +54,7 @@ L1  Железо/ОС       Windows/Linux · bare-metal UEFI (USB) · ARM64/RISC
 - [docs/03-projects.md](docs/03-projects.md) — каталог проектов по GAS/GOS/GUS
 - [docs/04-security.md](docs/04-security.md) — модель безопасности и границы
 - [docs/05-ideas.md](docs/05-ideas.md) — поверхности, нейрорендер, 64k, рефлексная ОС
+- [docs/06-agents-multiplex.md](docs/06-agents-multiplex.md) — мультиплексирование агентов (частотное разделение), эфемерные агенты, холодный старт
 
 ## Лицензии
 
