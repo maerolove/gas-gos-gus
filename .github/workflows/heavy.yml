@@ -32,6 +32,19 @@ jobs:
         with:
           name: llm-asm-build
           path: out/llm-asm-build.txt
+      - name: Build and run test-math
+        run: |
+          cd llm.asm
+          make -j2 test-math
+          make check os-check > ../out/llm-asm-check.txt 2>&1 || true
+          ./build/test_math > ../out/test-math.txt 2>&1 || true
+          tail -20 ../out/test-math.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-asm-tests
+          path: |
+            out/test-math.txt
+            out/llm-asm-check.txt
 
   llm-os-tests:
     runs-on: ubuntu-latest
