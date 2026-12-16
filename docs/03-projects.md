@@ -80,6 +80,7 @@ Rust-микроядро (21 crate): lifecycle агентов, capability-based s
 | `wasmdroid` | Android 17 с WASM-слоем | L2/L3 |
 | `tannenbaum-media/tannx` | x86-ОС на ассемблере, «выращиваемая» агентами (GPLv3) | L1–L3 |
 | `ringzero` | Rust `no_std` Limine-ОС, запускающая движок llm.asm | L1–L3 |
+| [mikhashev/neon-margolus-lab](https://github.com/mikhashev/neon-margolus-lab) | обратимый клеточный автомат Марголуса (Three.js, TypeScript, MIT): `Uint8Array`, таблица переходов, две фазы, двойной буфер, канонический PCM + `pcmSha256`, версии рендера; демо на GitHub Pages | образец бит-точного воспроизводимого ядра для нейромира |
 
 ## Сводка: триптих
 
