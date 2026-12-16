@@ -766,3 +766,24 @@ def task_result(payload: TaskResultIn, authorization: str | None = Header(defaul
     if res == "wrong_node":
         raise HTTPException(status_code=403, detail="task claimed by another node")
     return {"ok": True}
+
+# --- GOS-core v0.1: реестр типизированных действий ---
+from gnu import actions as actions_mod  # noqa: E402
+
+
+class ActionValidateIn(BaseModel):
+    action: str
+    payload: dict = {}
+    level: int = 0
+    confirmed: bool = False
+
+
+@app.get("/actions")
+def actions_list() -> dict:
+    return {"actions": actions_mod.list_actions()}
+
+
+@app.post("/actions/validate")
+def actions_validate(payload: ActionValidateIn) -> dict:
+    return actions_mod.validate(payload.action, payload.payload, payload.level, payload.confirmed)
+
