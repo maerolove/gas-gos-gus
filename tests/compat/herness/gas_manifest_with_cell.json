@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "node_id": "node:demo-herness",
+  "cell_id": "cell:demo-0001",
+  "law_stack_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "trust": "self-asserted",
+  "display": {"surface": "webapp", "uri": "/webapp", "size_class": "gui", "title": "herness cell (demo)"}
+}

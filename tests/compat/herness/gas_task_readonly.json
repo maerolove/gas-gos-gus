@@ -1,0 +1,9 @@
+{
+  "kind": "read_only",
+  "cell_id": "cell:demo-0001",
+  "action": "herness.cell.read",
+  "payload": {"cell_id": "cell:demo-0001", "include": ["manifest", "law"]},
+  "target_node": "node:demo-herness",
+  "auth_level": 2,
+  "subject": "ed25519:demo-owner"
+}
