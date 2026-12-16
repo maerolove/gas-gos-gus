@@ -63,6 +63,9 @@ python demo.py
 
 # 3) API-сервер узла (Swagger: http://127.0.0.1:8110/docs)
 python scripts/run.py --port 8110
+
+# или в Docker (OCI-образ):
+docker build -t gas-gos-gus . && docker run --rm -p 8110:8110 gas-gos-gus
 ```
 
 Что потрогать в API: `GET /health`, `GET /manifest`, `POST /classify`, `POST /auth`, `POST /tasks`, `GET /surface/{text,html,bits,json,state}`, `GET /nodes`, `POST /artifacts`, `GET /bootstrap`, `GET /metrics/nodes`.
