@@ -62,7 +62,9 @@ def _tok(level="owner"):
 def test_run_echo_ok():
     r = client.post("/actions/run", json={"action": "echo", "payload": {"text": "hi"}},
                     headers={"Authorization": f"Bearer {_tok()}"})
-    assert r.status_code == 200 and r.json() == {"ok": True, "action": "echo", "result": "hi"}
+    body = r.json()
+    assert r.status_code == 200 and body["ok"] is True and body["action"] == "echo" and body["result"] == "hi"
+    assert "deed" in body
 
 
 def test_run_requires_auth():
@@ -93,3 +95,19 @@ def test_run_docs_build():
     body = r.json()
     assert body["ok"] is True and body["action"] == "docs.build"
     assert body["result"]["bytes"] > 100 and len(body["result"]["sha256"]) == 64
+
+
+def test_run_returns_verified_deed():
+    import json
+    from business.app import NODE_PUB
+    from gnu import deed as deed_mod
+    r = client.post("/actions/run", json={"action": "echo", "payload": {"text": "hi"}},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    body = r.json()
+    assert "deed" in body and body["deed"]["v"] == 1
+    cap = {"subject": "tester", "level": "owner", "action": "echo"}
+    inp = json.dumps({"text": "hi"}, sort_keys=True, ensure_ascii=False)
+    v = deed_mod.verify(body["deed"], NODE_PUB, capability=cap, input_text=inp, output_text="hi")
+    assert v["ok"] is True
+    v_bad = deed_mod.verify(body["deed"], NODE_PUB, capability=cap, input_text=inp, output_text="tampered")
+    assert v_bad["ok"] is False and v_bad["reason"] == "output_mismatch"

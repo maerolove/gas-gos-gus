@@ -799,4 +799,11 @@ def actions_run(req: ActionRunIn, authorization: str | None = Header(default=Non
     chk = auth_mod.require(_bearer(authorization), NODE_PUB, min_level=0)
     if not chk["ok"]:
         raise HTTPException(status_code=401, detail=chk["reason"])
-    return actions_mod.run(req.action, req.payload, int(chk.get("lvl") or 0), req.confirmed)
+    res = actions_mod.run(req.action, req.payload, int(chk.get("lvl") or 0), req.confirmed)
+    if res.get("ok") and "result" in res:
+        cap = {"subject": chk.get("subject"), "level": chk.get("level"), "action": req.action}
+        output_text = res["result"] if isinstance(res["result"], str) else json.dumps(res["result"], sort_keys=True, ensure_ascii=False)
+        input_text = json.dumps(req.payload, sort_keys=True, ensure_ascii=False)
+        res["deed"] = deed.build(NODE_PRIV, capability=cap, input_text=input_text, output_text=output_text,
+                                 runtime="gas-gos/actions", metrics={"action": req.action, "bytes": len(output_text)})
+    return res
