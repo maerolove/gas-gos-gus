@@ -16,6 +16,7 @@ from .canon import canon
 from .keys import ALG, key_id, sign, verify_sig
 
 TRUST_LEVELS = ("self-asserted", "hardware-attested")
+KERNEL_KINDS = ("asm-core", "wasm-core", "oci-core", "vm-core", "ns-core")
 
 
 def build(
@@ -34,6 +35,9 @@ def build(
     display: dict | None = None,
     trust: str = "self-asserted",
     node_id: str | None = None,
+    kernel_kind: str | None = None,
+    boot_ms: int | None = None,
+    supervisor: str | None = None,
 ) -> Dict[str, Any]:
     if trust not in TRUST_LEVELS:
         raise ValueError("trust must be self-asserted or hardware-attested")
@@ -54,6 +58,14 @@ def build(
         "artifacts": artifacts or [],
         "display": display or {},
     }
+    if kernel_kind is not None:
+        if kernel_kind not in KERNEL_KINDS:
+            raise ValueError("unknown kernel kind")
+        body["kernel"] = {"kind": kernel_kind, "abi": 1}
+        if boot_ms is not None:
+            body["kernel"]["boot_ms"] = int(boot_ms)
+        if supervisor:
+            body["kernel"]["supervisor"] = supervisor
     body["sig"] = sign(priv, canon(body))
     return body
 
