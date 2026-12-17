@@ -1,6 +1,8 @@
 # 04. Безопасность и границы
 
-## 1. Принципы
+> **Prototype boundary (17 Dec 2026).** This is a design document, not a security guarantee. The test issuer is off by default. Do not expose the demo to untrusted clients. End-to-end node signatures, independent executor receipts and persistent receipt chains are pending. See [verified behavior and open work](02-status-roadmap.md).
+
+## 1. Принципы (целевые свойства)
 
 - **Подпись — обязательна.** Манифест, артефакт, задача, дело подписываются ключом узла (Ed25519). Нет подписи — объект не принимается (`artifact_unsigned`).
 - **Digest до запуска.** Ядро/артефакт стартует, только если `digest` и `author_sig` совпали; иначе отказ.

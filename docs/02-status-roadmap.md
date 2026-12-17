@@ -1,46 +1,34 @@
-# 02. Статус и роадмап
+# What works and what would prove the next step
 
-Обновлено: 16.12.2026.
+[Overview](../README.md) · [Workspace design](11-workspace.md) · [Short Russian post](publication.ru.md)
 
-## Описание
+## Reproducible baseline · 17 December 2026
 
-**GAS — инфраструктура для узлов**, а не приложение. Три части:
+At [555d638](https://github.com/maerolove/gas-gos-gus/commit/555d638), a clean local checkout passed **145 tests** and `python tools/grace_check.py`. The [demo](../demo.py) ran with its test issuer enabled, queued an echo task and returned HTTP 200 for both state and text. No second executor took the task. These are local results, not a claim about current CI or deployed services.
 
-- **GAS (протокол)** — манифест узла, capability, поручение, проверяемое дело.
-- **GOS (ИИ-ядро)** — маршрутизация интента без генерации, типизированные действия, песочница, журнал, сменные веса.
-- **GUS (юнит/рефлексная ОС)** — как узел поднимается: bare-metal ОС, namespace-песочница или докер — что уместно на железе.
+| Available in the prototype | Boundary |
+| --- | --- |
+| Signed node manifests, artifacts and action receipts | A receipt for a **hub action** is not a signed result from a separate machine. |
+| Small intent classifier, Rust/WASM experiment and typed actions | No general-purpose LLM planner. Cross-runtime weight parity still needs reproducible test vectors. |
+| Task queue, CLI, API and Telegram integration code | A Telegram account is not a physical node. The current status view is not a browser executor. |
+| Authorization and [runner checks](../gnu/tests/test_runner_failclosed.py) | Test token issuance is disabled by default. The prototype is not ready for untrusted public workloads. |
 
-Принцип: строим только инфраструктуру. ОС-компоненты (bare-metal ОС, InferNode, OCI/Docker, WASI) — инфраструктурные рантаймы изоляции и исполнения, подключаются там, где полезны.
+## Roadmap by acceptance test
 
-## Что работает
+Each row below describes **planned work**. A passing unit test alone cannot close a multi-device milestone.
 
-| Блок | Статус | Факт |
-|---|---|---|
-| Протокол (Python/FastAPI) | работает | `/auth` A0–A4, `/nodes/*`, `/tasks/*`, `/artifacts` (CAS+подпись), `/invites`+`/join`, `/surface/*`, `/launch`, `/status/current`, `/tokens`, `/weights/route`, `/classify`; CLI; **117 тестов** |
-| Ядро Tier-0 | работает | Rust → `wasm32-wasip1`, `core.wasm` **102 003 Б** ≤ 200 КБ; прогон через Node WASI; 6/6 фраз = Python |
-| Telegram-бот | работает | вход по `tg:<chat_id>` → `/auth` → `node:tg-<id>`; `/start /auth /whoami /stand`; кнопка WebApp (через HTTPS-туннель) |
-| Рефлексная ОС юнита | найдена | llm.asm (MIT): bare-metal UEFI 50–116 КБ, старт 74–94 мс, 0 приложений, Ring-3 W^X |
-| GOS-ядро ИИ | кандидаты | llm-os (Apache-2.0), AIOS, infernode, herness (см. `03-projects.md`) |
-| L5-сеть | образец | dpc-messenger: P2P, 6-tier fallback, knowledge commits, privacy firewall |
+| Milestone | What a reviewer should be able to reproduce |
+| --- | --- |
+| **1 · Trusted handoff** | Bind a node key to an owner. Verify signed requests, reject replays after restart and record the task result and executor receipt together. A retry must not create a second completion. |
+| **2 · Two independent machines** | Submit from a PC, execute on a server, verify the signer's key and artifact digest on the PC. Disconnect the server: no silent local fallback. |
+| **3 · A usable workspace** | Open the same permitted work through Telegram, a browser link and an installed web app. Distinguish each device, inspect resource limits, start a WASM job on a consenting active browser and observe it become unavailable after suspension. |
+| **4 · Intent to action** | A known command runs without a model. A model-proposed plan must pass schema, permission and budget checks before any action. Declining approval must leave the target unchanged. |
+| **5 · Shared inference and development** | Route independent requests across providers. Give a build and a verification job the same Git revision. Compare cost, latency and acceptance against a single-machine baseline. |
 
-## Роадмап
+**Separate research track:** evaluate low-level runtimes such as [llm.asm](https://github.com/alesha-pro/llm.asm), adaptive placement and a modular physical GUS. A third-party demo is not an integrated GAS benchmark.
 
-| Этап | Содержание | Статус | Готово, когда |
-|---|---|---|---|
-| **R0. Аудит и концепт** | корпус, аудиты, 12 вопросов, критерий готовности | ✅ DONE | реестр утверждений и критерий готовности |
-| **R1. Протокол MVP** | манифест, capability, задачи, поверхности, артефакты, токены | ✅ DONE | 117 тестов |
-| **R2. Авторизация в Telegram** | бот, API, `/start /auth /whoami /stand`, WebApp | 🔶 ~80% | экран открывается в TG, кнопка WebApp по HTTPS |
-| **R3. Ядро ≤ 1.5 МБ** | Tier-0 на Rust/WASI, 102 КБ | ✅ DONE (Tier-0) | 6/6 = Python |
-| **R4. GUS-юнит** | llm.asm 02/06 в QEMU, холодный старт, рефлекс | 🔶 ~20% | образ ≤ 116 КБ стартует < 250 мс, отвечает на интент |
-| **R5. GOS-ядро ИИ** | петля intent→action→sandbox→deed, реестр модулей | 🔶 ~10% | спека GOS-core v0.1 + 3 приёмочных теста |
-| **R6. Рантаймы юнитов** | единый контракт `wasm-core / asm-core / oci-core / ns-core` | 🔶 ~15% | 4 адаптера описаны, 2 работают (wasm, oci) |
-| **R7. Демо-триптих** | GUS-юнит → манифест → задача → исполнение → deed; первый шаг — провести один чанк нейромира по этой цепочке и открыть его на втором клиенте | ⏳ 0% | 90-секундное демо + логи, воспроизводимо |
-| **R8. Сеть и релиз** | ≥ 2 узла, публичный HTTPS, автозапуск | ⏳ 0% | узел на сервере и на ПК, состояние онлайн |
+## Follow the evidence
 
-## Ближайшие шаги
-
-1. **R2:** HTTPS-доступ к API для WebApp-кнопки; проверка `/start` живым пользователем.
-2. **A76:** собрать `llm.asm/02-baremetal-os` ISO + QEMU, замерить cold boot.
-3. **A81:** прогнать тесты `llm-os`, решить, брать ли как скелет GOS-ядра (Apache-2.0).
-4. **A84:** спека GOS-core v0.1: Tier-0 → intent → typed action → sandbox → deed → module registry.
-5. **A80:** демо GUS-юнита (образ ≤ 116 КБ → манифест → задача → рефлекс → deed).
+- [Local setup and demo](../README.md#quick-start) · [CI runs](https://github.com/maerolove/gas-gos-gus/actions/workflows/tests.yml) · [Security boundaries](04-security.md)
+- [Agent experiments](06-agents-multiplex.md) · [Compatibility draft](compat/herness-provider.md) · [Related work](03-projects.md)
+- Historical notes, **not current instructions**: [16 December roadmap](02-archive-2026-12-16.md) · [status snapshot](09-status-2026-12-16.md) · [earlier README](../README.legacy.ru.md)
