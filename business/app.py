@@ -425,12 +425,15 @@ def artifact_push(digest: str, payload: PushIn, authorization: str | None = Head
 
 
 @app.post("/run")
-def run_artifact(payload: RunIn) -> dict:
+def run_artifact(payload: RunIn, authorization: str | None = Header(default=None)) -> dict:
+    """HTTP-запуск артефакта: только A2+ и не отозван; всегда mode=auto, сеть только none."""
+    _api_guard(authorization, min_level=2)
+    if payload.network != "none":
+        raise HTTPException(status_code=403, detail="network_denied")
+    # HTTP никогда не запрашивает local-unsafe: только docker, иначе sandbox_unavailable
     res = r.run(payload.digest, payload.args, payload.limits,
-                         payload.network, payload.allow_bridge)
-    if not res.get("ok") and res.get("code") in {
-            "artifact_missing", "artifact_digest_mismatch", "network_denied", "timeout"}:
-        raise HTTPException(status_code=409, detail=res["code"])
+                network="none", allow_bridge=False, mode="auto")
+    _raise_if_denied(res)
     return res
 
 
@@ -468,11 +471,13 @@ def tasks_plan(payload: PlanIn) -> dict:
 
 @app.post("/tasks/run")
 def tasks_run(payload: TaskRunIn, authorization: str | None = Header(default=None)) -> dict:
-    """Узел берёт задачу и исполняет её локально (container → runner)."""
-    chk = auth_mod.require(_bearer(authorization), NODE_PUB, min_level=2)
-    if not chk["ok"]:
-        raise HTTPException(status_code=401, detail=chk["reason"])
-    _ensure_not_revoked(chk)
+    """Узел берёт задачу и исполняет её через runner (container → docker, fail-closed).
+
+    До T4 (отдельный агент узла) исполнение идёт на хабе: без docker задача получает
+    детерминированный отказ sandbox_unavailable. Локальный тестовый профиль —
+    только при GAS_RUNNER_ALLOW_LOCAL=1 (тогда runner получает mode='local-unsafe').
+    """
+    chk = _api_guard(authorization, min_level=2)
     if not nodes_mod.get(payload.node_id):
         raise HTTPException(status_code=404, detail="unknown node")
 
@@ -489,16 +494,26 @@ def tasks_run(payload: TaskRunIn, authorization: str | None = Header(default=Non
     except Exception:
         spec = {}
 
+    # локальный тестовый профиль — только явный opt-in через ENV; сеть задачи не открываем
+    run_mode = r.LOCAL_MODE if os.environ.get(r.LOCAL_ENV) == "1" else "auto"
     res = r.run(spec.get("digest", ""), spec.get("args"), spec.get("limits"),
-                         spec.get("network", "none"), bool(spec.get("allow_bridge")))
+                network=spec.get("network", "none"), allow_bridge=False, mode=run_mode)
     metrics = {k: res.get(k) for k in ("elapsed_ms", "mode", "digest", "exit_code") if k in res}
+    # уже взятую задачу завершаем failed с кодом отказа
     nodes_mod.finish(task["id"], json.dumps(res, ensure_ascii=False), bool(res.get("ok")),
                      payload.node_id, metrics)
+    _raise_if_denied(res, include_artifact=False)
     return {"task": task, "result": res}
 
 
 @app.post("/auth")
 def auth_issue(payload: AuthIn) -> dict:
+    """Выдача токена отключена по умолчанию: 403 issuer_off до доверенной выдачи (T2).
+
+    Включается только в локальном тестовом профиле: GAS_AUTH_ISSUE=1.
+    """
+    if os.environ.get("GAS_AUTH_ISSUE") != "1":
+        raise HTTPException(status_code=403, detail="issuer_off")
     token = auth_mod.issue(NODE_PRIV, payload.idp, payload.subject, payload.ttl_s, payload.level)
     return {"token": token, "level": payload.level, "ttl_s": payload.ttl_s}
 
@@ -507,6 +522,44 @@ def _bearer(authorization: str | None) -> str | None:
     if authorization and authorization.lower().startswith("bearer "):
         return authorization.split(" ", 1)[1]
     return None
+
+
+def _api_guard(authorization: str | None, min_level: int = 2) -> dict:
+    """Общий guard для /run и /tasks/run: 401 unauthorized, 403 denied/revoked.
+
+    @belief [POSTCONDITION] при отказе возврат не происходит — только HTTPException.
+    @return проверенный токен (subject/level/lvl) для дальнейших проверок.
+    """
+    chk = auth_mod.require(_bearer(authorization), NODE_PUB, min_level=min_level)
+    if not chk.get("ok"):
+        if chk.get("reason") == "insufficient_level":
+            raise HTTPException(status_code=403, detail="denied")
+        raise HTTPException(status_code=401, detail="unauthorized")
+    rev = status_store_mod.check(chk.get("subject"))
+    if not rev.get("ok"):
+        detail = "revoked" if rev.get("reason") == "revoked" else "denied"
+        raise HTTPException(status_code=403, detail=detail)
+    return chk
+
+
+_DENIED_403 = {"mode_denied", "network_denied"}
+_UNAVAILABLE_409 = {"sandbox_unavailable", "timeout"}
+_ARTIFACT_409 = {"artifact_missing", "artifact_digest_mismatch", "bad_manifest"}
+
+
+def _raise_if_denied(res: dict, include_artifact: bool = True) -> None:
+    """Переводит код отказа runner в HTTP: политика → 403, недоступность/таймаут → 409.
+
+    Для /tasks/run ошибки артефакта остаются в теле ответа (задача уже помечена failed),
+    для /run они дополнительно дают 409, как и раньше.
+    """
+    if res.get("ok"):
+        return
+    code = res.get("code")
+    if code in _DENIED_403:
+        raise HTTPException(status_code=403, detail=code)
+    if code in _UNAVAILABLE_409 or (include_artifact and code in _ARTIFACT_409):
+        raise HTTPException(status_code=409, detail=code)
 
 
 def _ensure_not_revoked(chk: dict) -> None:

@@ -19,8 +19,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+      # демо идут в явном локальном тестовом профиле: выдача токена /auth включена (T2),
+      # runner исполняет только local-unsafe при GAS_RUNNER_ALLOW_LOCAL=1 (T1)
       - run: python demo.py
+        env:
+          GAS_AUTH_ISSUE: "1"
       - run: python experiments/demo_triptych.py
+        env:
+          GAS_AUTH_ISSUE: "1"
+          GAS_RUNNER_ALLOW_LOCAL: "1"
 
   wasm-core:
     runs-on: ubuntu-latest

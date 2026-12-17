@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from business.app import app
-from gnu import artifacts, runner
+from gnu import artifacts, nodes, runner
 
 client = TestClient(app)
 
@@ -17,6 +17,9 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def tmp_root(tmp_path, monkeypatch):
     monkeypatch.setattr(artifacts, "ROOT", tmp_path / "artifacts")
+    # не трогаем живой data/nodes.json при прогоне тестов
+    monkeypatch.setattr(nodes, "FILE", tmp_path / "nodes.json")
+    nodes.reset()
     return tmp_path
 
 
@@ -29,6 +32,11 @@ def _manifest(blob: bytes, license="Apache-2.0", entry=None):
         "env": ["oci"], "arch": ["x86_64"], "network": "none",
         "license": license, "stage": "стенд",
     }, digest
+
+
+def _allow_local(monkeypatch):
+    """Явный opt-in локального тестового профиля runner (T1: только local-unsafe + ENV=1)."""
+    monkeypatch.setenv(runner.LOCAL_ENV, "1")
 
 
 def test_save_and_get():
@@ -57,43 +65,51 @@ def test_license_denied():
     assert e.value.code == "license_denied"
 
 
-def test_run_ok():
+def test_run_ok(monkeypatch):
     blob = b"x"
     man, digest = _manifest(blob, entry=[sys.executable, "-c", "print('hello')"])
     artifacts.save(man, blob)
-    res = runner.run(digest, mode="local")
+    _allow_local(monkeypatch)
+    res = runner.run(digest, mode="local-unsafe")
     assert res["ok"] and res["exit_code"] == 0 and res["digest"] == digest
+    assert res["mode"] == "local-unsafe"
 
 
-def test_artifact_missing():
-    res = runner.run("f" * 64, mode="local")
+def test_artifact_missing(monkeypatch):
+    _allow_local(monkeypatch)
+    res = runner.run("f" * 64, mode="local-unsafe")
     assert res == {"ok": False, "code": "artifact_missing"}
 
 
-def test_tampered_blob():
+def test_tampered_blob(monkeypatch):
     blob = b"good"
     man, digest = _manifest(blob)
     artifacts.save(man, blob)
     artifacts.blob_path(digest).write_bytes(b"evil")
-    res = runner.run(digest, mode="local")
+    _allow_local(monkeypatch)
+    res = runner.run(digest, mode="local-unsafe")
     assert res["code"] == "artifact_digest_mismatch"
 
 
-def test_network_denied():
-    res = runner.run("f" * 64, network="bridge", allow_bridge=False, mode="local")
+def test_network_denied(monkeypatch):
+    _allow_local(monkeypatch)
+    res = runner.run("f" * 64, network="bridge", allow_bridge=False, mode="local-unsafe")
     assert res["code"] == "network_denied"
 
 
-def test_timeout():
+def test_timeout(monkeypatch):
     blob = b"x"
     man, digest = _manifest(blob, entry=[sys.executable, "-c", "import time; time.sleep(5)"])
     artifacts.save(man, blob)
-    res = runner.run(digest, limits={"ms": 300}, mode="local")
+    _allow_local(monkeypatch)
+    res = runner.run(digest, limits={"ms": 300}, mode="local-unsafe")
     assert res["code"] == "timeout" and res["ok"] is False
+    assert res["mode"] == "local-unsafe"
 
 
 def _token(level="owner", subject="tester"):
     r = client.post("/auth", json={"idp": "web-key", "subject": subject, "ttl_s": 600, "level": level})
+    assert r.status_code == 200, r.text
     return r.json()["token"]
 
 
@@ -105,14 +121,15 @@ def _mk_node(name):
     return f"node:{name}"
 
 
-def test_task_container_runs():
-    from gnu import nodes
+def test_task_container_runs(monkeypatch):
     nodes.reset()
     node_id = _mk_node("pc-9")
     blob = b"x"
     man, digest = _manifest(blob, entry=[sys.executable, "-c", "print('task-ok')"])
     artifacts.save(man, blob)
 
+    # локальный тестовый профиль tasks_run (до T4): только явный ENV=1
+    monkeypatch.setenv(runner.LOCAL_ENV, "1")
     H = {"Authorization": f"Bearer {_token()}"}
     task = client.post("/tasks", json={
         "kind": "container",
@@ -120,17 +137,20 @@ def test_task_container_runs():
         "target_node": node_id,
     }, headers=H).json()
 
-    got = client.post("/tasks/run", json={"node_id": node_id}, headers=H).json()
+    resp = client.post("/tasks/run", json={"node_id": node_id}, headers=H)
+    assert resp.status_code == 200, resp.text
+    got = resp.json()
     assert got["result"]["ok"] and got["result"]["exit_code"] == 0
+    assert got["result"]["mode"] == "local-unsafe"
 
     done = [t for t in client.get("/tasks").json()["tasks"] if t["id"] == task["id"]][0]
     assert done["status"] == "done"
     assert done["metrics"]["elapsed_ms"] >= 0
     assert done["metrics"]["digest"] == digest
+    assert done["metrics"]["mode"] == "local-unsafe"
 
 
 def test_task_container_missing_artifact():
-    from gnu import nodes
     nodes.reset()
     node_id = _mk_node("pc-10")
     H = {"Authorization": f"Bearer {_token()}"}
