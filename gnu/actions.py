@@ -89,4 +89,12 @@ def run(action_id: str, payload: dict[str, Any] | None, level: int, confirmed: b
         from business.summary import summarize
         return {"ok": True, "action": "summarize",
                 "result": summarize(payload["text"], int(payload.get("max_sentences") or 3))}
+    if action_id == "docs.build":
+        import hashlib
+        from business.docs_gen import build_docx
+        spec = {"title": payload.get("title", "Документ"), "subtitle": payload.get("subtitle", ""),
+                "sections": payload.get("sections", [])}
+        blob = build_docx(spec)
+        return {"ok": True, "action": "docs.build",
+                "result": {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}}
     return {"ok": False, "code": "not_implemented", "action": action_id}

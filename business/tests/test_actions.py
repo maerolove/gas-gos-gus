@@ -84,3 +84,12 @@ def test_run_denied_and_unknown():
     r = client.post("/actions/run", json={"action": "delete_artifact", "payload": {"digest": "ab" * 32}},
                     headers={"Authorization": f"Bearer {_tok()}"})
     assert r.json()["code"] == "denied" and r.json()["required"] == "A3"
+
+
+def test_run_docs_build():
+    spec = {"title": "Демо-документ", "sections": [{"heading": "1. Раздел", "paragraphs": ["Текст."]}]}
+    r = client.post("/actions/run", json={"action": "docs.build", "payload": spec},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    body = r.json()
+    assert body["ok"] is True and body["action"] == "docs.build"
+    assert body["result"]["bytes"] > 100 and len(body["result"]["sha256"]) == 64
