@@ -75,3 +75,18 @@ def validate(action_id: str, payload: dict[str, Any] | None, level: int, confirm
     if act.get("dry_run") and not confirmed:
         return {"ok": True, "dry_run": True, "code": "needs_confirmation", "action": action_id}
     return {"ok": True, "dry_run": False, "action": action_id}
+
+
+def run(action_id: str, payload: dict[str, Any] | None, level: int, confirmed: bool = False) -> dict[str, Any]:
+    """Проверить и выполнить безопасное действие (v0.1: echo, summarize). Опасные/неведомые — отказ."""
+    res = validate(action_id, payload, level, confirmed)
+    if not res.get("ok") or res.get("dry_run"):
+        return res
+    payload = payload or {}
+    if action_id == "echo":
+        return {"ok": True, "action": "echo", "result": payload.get("text", "")}
+    if action_id == "summarize":
+        from business.summary import summarize
+        return {"ok": True, "action": "summarize",
+                "result": summarize(payload["text"], int(payload.get("max_sentences") or 3))}
+    return {"ok": False, "code": "not_implemented", "action": action_id}

@@ -53,3 +53,34 @@ def test_ok_validate():
     r = client.post("/actions/validate", json={"action": "echo", "payload": {"text": "hi"}, "level": 0})
     assert r.json() == {"ok": True, "dry_run": False, "action": "echo"}
     assert actions.get("echo")["runner"] == "local"
+
+
+def _tok(level="owner"):
+    return client.post("/auth", json={"idp": "web-key", "subject": "tester", "ttl_s": 600, "level": level}).json()["token"]
+
+
+def test_run_echo_ok():
+    r = client.post("/actions/run", json={"action": "echo", "payload": {"text": "hi"}},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    assert r.status_code == 200 and r.json() == {"ok": True, "action": "echo", "result": "hi"}
+
+
+def test_run_requires_auth():
+    r = client.post("/actions/run", json={"action": "echo", "payload": {"text": "hi"}})
+    assert r.status_code == 401
+
+
+def test_run_summarize():
+    text = ("Первый абзац про контроль и гарантии. " * 3 + "Второй тезис: узлы принадлежат владельцу. " * 3)
+    r = client.post("/actions/run", json={"action": "summarize", "payload": {"text": text, "max_sentences": 1}},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    assert r.status_code == 200 and r.json()["ok"] and r.json()["result"]
+
+
+def test_run_denied_and_unknown():
+    r = client.post("/actions/run", json={"action": "nope", "payload": {}},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    assert r.json()["code"] == "unknown_action"
+    r = client.post("/actions/run", json={"action": "delete_artifact", "payload": {"digest": "ab" * 32}},
+                    headers={"Authorization": f"Bearer {_tok()}"})
+    assert r.json()["code"] == "denied" and r.json()["required"] == "A3"

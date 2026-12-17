@@ -787,3 +787,16 @@ def actions_list() -> dict:
 def actions_validate(payload: ActionValidateIn) -> dict:
     return actions_mod.validate(payload.action, payload.payload, payload.level, payload.confirmed)
 
+
+class ActionRunIn(BaseModel):
+    action: str
+    payload: dict = {}
+    confirmed: bool = False
+
+
+@app.post("/actions/run")
+def actions_run(req: ActionRunIn, authorization: str | None = Header(default=None)) -> dict:
+    chk = auth_mod.require(_bearer(authorization), NODE_PUB, min_level=0)
+    if not chk["ok"]:
+        raise HTTPException(status_code=401, detail=chk["reason"])
+    return actions_mod.run(req.action, req.payload, int(chk.get("lvl") or 0), req.confirmed)
