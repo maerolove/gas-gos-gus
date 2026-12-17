@@ -64,3 +64,24 @@ def test_status_and_missing():
 
 def test_register_requires_auth():
     assert client.post("/modules", json={"module": _module()}).status_code == 401
+
+
+def test_hot_swap_and_compat():
+    import hashlib
+    from gnu import modules as mod_mod
+    blob = b"adapter-bytes"
+    def mk(mid, bm):
+        return {"id": mid, "type": "lora", "base_model": bm, "license": "Apache-2.0",
+                "size": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
+    a = mod_mod.register(mk("lora-1", "qwen3-0.6b"))
+    mod_mod.register(mk("lora-2", "qwen3-0.6b"))
+    assert mod_mod.verify_sha256(a, blob) and not mod_mod.verify_sha256(a, b"other")
+    mod_mod.hot_swap("lora-1", base_model="qwen3-0.6b")
+    assert mod_mod.get("lora-1")["status"] == "installed"
+    mod_mod.hot_swap("lora-2", base_model="qwen3-0.6b")
+    assert mod_mod.get("lora-2")["status"] == "installed"
+    assert mod_mod.get("lora-1")["status"] == "disabled"
+    import pytest
+    with pytest.raises(mod_mod.ModuleError) as e:
+        mod_mod.hot_swap("lora-2", base_model="other-model")
+    assert e.value.code == "base_model_mismatch"

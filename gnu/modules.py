@@ -98,3 +98,35 @@ def remove(mid: str, root: Optional[Path] = None) -> bool:
         _save(data, root)
         return True
     return False
+
+
+def compatible(module: Dict[str, Any], base_model: Optional[str]) -> bool:
+    """Совместимость модуля с базовой моделью: base_model отсутствует или совпадает."""
+    bm = module.get("base_model")
+    if not bm or not base_model:
+        return True
+    return str(bm) == str(base_model)
+
+
+def verify_sha256(module: Dict[str, Any], blob: bytes) -> bool:
+    """Проверка файла модуля по sha256 (формат: hex или sha256:hex)."""
+    import hashlib as _h
+    want = str(module.get("sha256", "")).split(":")[-1].lower()
+    return bool(want) and _h.sha256(blob).hexdigest() == want
+
+
+def hot_swap(mid: str, root: Optional[Path] = None, base_model: Optional[str] = None) -> Dict[str, Any]:
+    """Активировать модуль (status=installed), отключив прежний установленный того же типа."""
+    data = _load(root)
+    m = data.get(mid)
+    if not m:
+        raise ModuleError("module_missing", mid)
+    if not compatible(m, base_model):
+        raise ModuleError("base_model_mismatch", f"{m.get('base_model')} != {base_model}")
+    mtype = m.get("type")
+    for k, v in data.items():
+        if k != mid and v.get("type") == mtype and v.get("status") == "installed":
+            v["status"] = "disabled"
+    m["status"] = "installed"
+    _save(data, root)
+    return m
